@@ -3,18 +3,25 @@ import Navbar from "./components/Navbar";
 import Sidebar from "./components/Sidebar";
 import SummaryCard from './components/SummaryCard';
 import { useState } from 'react';
+import TransactionTable from './components/TransactionTable';
 
 function App() {
   const username = "Galvin";
   //State Variables
   const [income, setIncome] = useState(3000);
-  const [expenses, setExpenses] = useState(1200);
+  const [expense, setExpense] = useState(1200);
   const [amount, setAmount] = useState("");
   const [type, setType] = useState("expense");
+  const [description, setDescription] = useState("");
+  const [transactions, setTransactions] = useState([]); //array
   
   function resetValues(){
     setIncome(3000);
-    setExpenses(1200);
+    setExpense(1200);
+    setAmount("");
+    setDescription("");
+    setType("expense");
+    setTransactions([]);
   }
 
   function addTransaction(){
@@ -22,14 +29,26 @@ function App() {
     if(!Number.isFinite(value) || value <= 0){ //valid finite number or value less than equal 0
       return;
     }
+    if(description.trim() === ""){ //return if no description.
+      return;
+    }
 
     if (type === "expense"){
-      setExpenses(prev => prev + value);
+      setExpense(prev => prev + value);
     } else {
       setIncome(prev => prev + value);
     }
 
-    setAmount("");
+    const newTransaction = {
+      id: crypto.randomUUID(),  //unique identifier ID
+      description: description, //transaction name
+      type: type,               //income or expense
+      amount: value             //transaction amount
+    };
+
+    setTransactions(prev => [...prev, newTransaction]); // append object to array
+    setAmount(""); //clear input box
+    setDescription(""); //clear input box
   }
 
   return (
@@ -39,25 +58,30 @@ function App() {
       <h1>SpendWise</h1>
       <p>Welcome, {username}!</p>
       <p>Manage your expenses in one place.</p>
-      <p>Remaining balance: ${income - expenses}</p> 
+      <p>Remaining balance: ${income - expense}</p> 
 
       <SummaryCard title = "Total Income" amount = {income} description="This month's earnings"/>
-      <SummaryCard title = "Total Expenses" amount = {expenses} description="This month's spending"/>
-      <SummaryCard title = "Remaining Balance" amount = {income - expenses} description="Available to spend"/>
+      <SummaryCard title = "Total Expenses" amount = {expense} description="This month's spending"/>
+      <SummaryCard title = "Remaining Balance" amount = {income - expense} description="Available to spend"/>
       <br/>
 
       <h3>Add Transaction</h3>
       <select value={type} onChange={(e) => setType(e.target.value)}>
-        <option value="expenses">Expenses</option>
+        <option value="expense">Expenses</option>
         <option value="income">Income</option>
       </select><br/>
       <h4>Amount (S$)</h4>
       <input type="number" placeholder="Enter Amount" value={amount} onChange={(e) => setAmount(e.target.value)}/>{/*retrieve the current input value*/}<br/>
       <h4>Description</h4>
-      <input type="text" placeholder="e.g. Lunch at NTU"/><br/>
+      <input type="text" placeholder="e.g. Lunch at NTU" value={description} onChange={(e) => setDescription(e.target.value)}/><br/><br/>
       <button onClick={addTransaction}>
         Add Transaction
       </button>
+
+      <TransactionTable transactions={transactions}/>
+
+      <button onclick={resetValues}>Reset</button>
+
 
     </div>
   );
