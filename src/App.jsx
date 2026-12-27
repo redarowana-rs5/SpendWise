@@ -7,17 +7,18 @@ import TransactionTable from './components/TransactionTable';
 
 function App() {
   const username = "Galvin";
+  
   //State Variables
-  const [income, setIncome] = useState(3000);
-  const [expense, setExpense] = useState(1200);
   const [amount, setAmount] = useState("");
   const [type, setType] = useState("expense");
   const [description, setDescription] = useState("");
   const [transactions, setTransactions] = useState([]); //array
   
+  //Calculated values
+  const income = transactions.filter(t=> t.type === "income").reduce((sum, t)=> sum + t.amount, 0)
+  const expense = transactions.filter(t=> t.type === "expense").reduce((sum,t)=> sum+t.amount, 0)
+  
   function resetValues(){
-    setIncome(3000);
-    setExpense(1200);
     setAmount("");
     setDescription("");
     setType("expense");
@@ -31,12 +32,6 @@ function App() {
     }
     if(description.trim() === ""){ //return if no description.
       return;
-    }
-
-    if (type === "expense"){
-      setExpense(prev => prev + value);
-    } else {
-      setIncome(prev => prev + value);
     }
 
     const newTransaction = {
@@ -87,7 +82,7 @@ function App() {
         onDelete={deleteTransaction}
       />
 
-      <button onclick={resetValues}>Reset</button>
+      <button onClick={resetValues}>Reset</button>
 
 
     </div>
