@@ -51,6 +51,10 @@ function App() {
     setDescription(""); //clear input box
   }
 
+  function deleteTransaction(id){
+    setTransactions(prev => prev.filter(transaction => transaction.id !== id));
+  }
+
   return (
     <div>
       <Navbar/>
@@ -78,7 +82,10 @@ function App() {
         Add Transaction
       </button>
 
-      <TransactionTable transactions={transactions}/>
+      <TransactionTable 
+        transactions={transactions}
+        onDelete={deleteTransaction}
+      />
 
       <button onclick={resetValues}>Reset</button>
 
