@@ -1,7 +1,8 @@
 import SummaryCard from "../components/SummaryCard";
 import IncomeExpenseCharts from "../components/IncomeExpenseCharts";
+import ExpensePieChart from "../components/ExpensePieChart";
 
-function Dashboard({ username, income, expense }) {
+function Dashboard({ username, income, expense, transactions }) {
     return(
         <div>
             <h1 className="text-2xl font-bold">
@@ -27,10 +28,16 @@ function Dashboard({ username, income, expense }) {
                     description="Available to spend"
                 />
             </div>
-            <IncomeExpenseCharts
-                income={income}
-                expense={expense}
-            />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <IncomeExpenseCharts
+                    income={income}
+                    expense={expense}
+                />
+                <ExpensePieChart
+                    transactions={transactions}
+                />
+            </div>
+            
         </div>
     )
 }

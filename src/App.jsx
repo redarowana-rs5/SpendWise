@@ -37,6 +37,7 @@ function App() {
                   username={username}
                   income={income}
                   expense={expense}
+                  transactions={transactions}
                 />
               }
             />

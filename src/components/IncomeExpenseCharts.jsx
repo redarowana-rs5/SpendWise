@@ -28,7 +28,7 @@ function IncomeExpenseCharts({ income, expense}){
                     <XAxis dataKey="name"/>
                     <YAxis/>
                     <Tooltip/>
-                    <legend/>
+                    <Legend/>
                     <Bar
                         radius={[6,6,0,0]}
                         barSize={100}
