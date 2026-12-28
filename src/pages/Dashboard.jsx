@@ -1,4 +1,5 @@
 import SummaryCard from "../components/SummaryCard";
+import IncomeExpenseCharts from "../components/IncomeExpenseCharts";
 
 function Dashboard({ username, income, expense }) {
     return(
@@ -25,8 +26,11 @@ function Dashboard({ username, income, expense }) {
                     amount={income - expense}
                     description="Available to spend"
                 />
-    
             </div>
+            <IncomeExpenseCharts
+                income={income}
+                expense={expense}
+            />
         </div>
     )
 }
