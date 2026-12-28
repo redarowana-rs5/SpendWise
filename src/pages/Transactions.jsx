@@ -1,5 +1,6 @@
 import { useState } from "react";
 import TransactionTable from "../components/TransactionTable";
+import { getToday } from "../utils/date";
 
 function Transactions({ transactions, setTransactions}){
         
@@ -8,7 +9,8 @@ function Transactions({ transactions, setTransactions}){
     const [description, setDescription] = useState("");
     const [editingId, setEditingId] = useState(null); //null -> Add a new transaction
     const [category, setCategory] = useState("Other");
-    
+    const [date, setDate] = useState(getToday);
+
     function resetValues(){
         setAmount("");
         setDescription("");
@@ -16,6 +18,7 @@ function Transactions({ transactions, setTransactions}){
         setTransactions([]);
         setEditingId(null);
         setCategory("Other");
+        setDate(getToday());
     }
 
     function addTransaction(){
@@ -23,12 +26,13 @@ function Transactions({ transactions, setTransactions}){
 
         if (!Number.isFinite(value) || value <= 0) { return;}
         if (description.trim()=== ""){ return;}
+        if (!date){ return;}
 
         if(editingId !== null){
         setTransactions(prev =>
             prev.map(t=>
             t.id === editingId
-                ? {...t, description, type, category, amount: value}
+                ? {...t, description, type, category, amount: value, date}
                 : t
             )
         );
@@ -38,7 +42,8 @@ function Transactions({ transactions, setTransactions}){
             description, 
             type, 
             amount:value,
-            category
+            category,
+            date
         };
         setTransactions(prev => [...prev, newTransaction]);
         }
@@ -61,6 +66,7 @@ function Transactions({ transactions, setTransactions}){
         setAmount(transaction.amount);
         setType(transaction.type);
         setCategory(transaction.category || "Other");
+        setDate(transaction.date || getToday());
     }
 
     function cancelEdit(){
@@ -69,6 +75,7 @@ function Transactions({ transactions, setTransactions}){
         setDescription("");
         setType("expense");
         setCategory("Other");
+        setDate(getToday());
     }
 
 
@@ -114,7 +121,6 @@ function Transactions({ transactions, setTransactions}){
                 <h4 className="text-base font-semibold mb-2">
                 Amount (S$)
                 </h4>
-
                 <input /*retrieve the current input value*/
                 className="border border-gray-300 rounded-lg p-3 w-full"
                 type="number" 
@@ -126,13 +132,22 @@ function Transactions({ transactions, setTransactions}){
                 <h4 className="text-base font-semibold mb-2">
                 Description
                 </h4>
-
                 <input 
                 className="border border-gray-300 rounded-lg p-3 w-full"
                 type="text" 
                 placeholder="e.g. Lunch at NTU" 
                 value={description} 
                 onChange={(e) => setDescription(e.target.value)}
+                />
+
+                <h4 className="text-base font-semibold mb-2 mt-3">
+                    Transaction Date
+                </h4>
+                <input
+                    type="date"
+                    value={date}
+                    onChange={e => setDate(e.target.value)}
+                    className="border border-gray-300 rounded-lg p-3 w-full"
                 />
             
                 <button 

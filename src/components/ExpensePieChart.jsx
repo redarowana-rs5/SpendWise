@@ -6,7 +6,7 @@ import {
     ResponsiveContainer
 } from "recharts";
 
-function ExpensePieChart({transactions =[] }) {
+function ExpensePieChart({transactions = [] }) {
 
     const groupedExpenses = transactions
         .filter(t => t.type === "expense")

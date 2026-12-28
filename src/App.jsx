@@ -6,6 +6,7 @@ import { Routes, Route } from "react-router";
 import Dashboard from './pages/Dashboard';
 import Transactions from './pages/Transactions';
 import Budgets from './pages/Budgets';
+import { getToday } from './utils/date';
 
 
 function App() {
@@ -14,10 +15,21 @@ function App() {
   //State Variables
   const [transactions, setTransactions] = useState([]); //array
   const [budget, setBudget] = useState(1500);
+  const [selectedMonth, setSelectedMonth] = useState(
+    () => getToday().slice(0,7)
+  );
+  const monthlyTransactions = transactions.filter(
+    t => t.date?.startsWith(selectedMonth)
+  );
 
   //Calculated values
-  const income = transactions.filter(t=> t.type === "income").reduce((sum, t)=> sum + t.amount, 0)
-  const expense = transactions.filter(t=> t.type === "expense").reduce((sum,t)=> sum+t.amount, 0)
+  const income = monthlyTransactions
+    .filter(t=> t.type === "income")
+    .reduce((sum, t)=> sum + t.amount, 0);
+
+  const expense = monthlyTransactions
+    .filter(t=> t.type === "expense")
+    .reduce((sum,t)=> sum+t.amount, 0);
   
   
 
@@ -29,6 +41,21 @@ function App() {
         <Navbar/>
 
         <main className="p-6">
+          <div className='flex justify-end items-center gap-3 mb-6'>
+            <label className='text-sm font-medium'>
+                Reporting Month
+            </label>
+            <input
+              type="month"
+              value={selectedMonth}
+              onChange={e => {
+                if(e.target.value) {
+                  setSelectedMonth(e.target.value);
+                }
+              }}
+              className='border border-gray-300 bg-white rounded-lg p-2'
+            />
+          </div>
           <Routes>
             <Route 
               path="/" 
@@ -37,7 +64,7 @@ function App() {
                   username={username}
                   income={income}
                   expense={expense}
-                  transactions={transactions}
+                  transactions={monthlyTransactions}
                 />
               }
             />

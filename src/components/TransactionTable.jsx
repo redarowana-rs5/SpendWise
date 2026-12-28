@@ -61,7 +61,7 @@ function TransactionTable({transactions, onDelete, onEdit}){
                     <tbody> 
                         {filteredTransactions.length === 0 ? ( //Condition ? ValueifTrue : ValueifFalse
                             <tr>
-                                <td className="px-4 py-3" colSpan={5}>
+                                <td className="px-4 py-3" colSpan={6}>
                                     No matching transactions found
                                 </td>
                             </tr>        
@@ -71,6 +71,9 @@ function TransactionTable({transactions, onDelete, onEdit}){
                                         className="border-b border-gray-100 hover:bg-gray-50" 
                                         key = {transaction.id}
                                     >
+                                        <td className="px-4 py-3">
+                                            {transaction.date || "-"}
+                                        </td>
                                         <td className="px-4 py-3">
                                             <span className={
                                                 transaction.type ==="income"
