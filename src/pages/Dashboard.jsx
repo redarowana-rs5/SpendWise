@@ -1,0 +1,33 @@
+import SummaryCard from "../components/SummaryCard";
+
+function Dashboard({ username, income, expense }) {
+    return(
+        <div>
+            <h1 className="text-2xl font-bold">
+                Dashboard
+            </h1>
+            <p className="text-gray-500 mb-6" >
+                Welcome, {username}!
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <SummaryCard 
+                    title="Total Income"
+                    amount={income}
+                    description="This month's earnings"
+                />
+                <SummaryCard 
+                    title="Total Expenses"
+                    amount={expense}
+                    description="This month's spending"
+                />
+                <SummaryCard
+                    title="Rmaining Balance"
+                    amount={income - expense}
+                    description="Available to spend"
+                />
+    
+            </div>
+        </div>
+    )
+}
+export default Dashboard;

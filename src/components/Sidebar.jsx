@@ -1,3 +1,5 @@
+import { NavLink } from "react-router";
+
 function Sidebar(){
     return(
 
@@ -8,14 +10,41 @@ function Sidebar(){
 
             <nav>
                 <ul className="space-y-2"> 
-                    <li className="rounded-lg bg-slate-800 p-3">
-                        <a href="">Dashboard</a>
+                    <li>
+                        <NavLink 
+                            to="/"
+                            end
+                            className={({ isActive }) =>
+                                isActive
+                                    ? "block rounded-lg bg-slate-800 p-3"
+                                    : "block rounded-lg p-3 hover:bg-slate-800"
+                        }>
+                            Dashboard
+                        </NavLink>
                     </li>
-                    <li className="rounded-lg p-3 hover:bg-slate-800 cursor-pointer">
-                        <a href="">Transactions</a>
+                    <li>
+                        <NavLink 
+                            to="/transactions"
+                            end
+                            className={({ isActive }) =>
+                                isActive
+                                    ? "block rounded-lg bg-slate-800 p-3"
+                                    : "block rounded-lg p-3 hover:bg-slate-800"
+                        }>
+                            Transactions
+                        </NavLink>
                     </li>
-                    <li className="rounded-lg p-3 hover:bg-slate-800 cursor-pointer">
-                        <a href="">Budgets</a>
+                    <li>
+                        <NavLink 
+                            to="/budgets"
+                            end
+                            className={({ isActive }) =>
+                                isActive
+                                    ? "block rounded-lg bg-slate-800 p-3"
+                                    : "block rounded-lg p-3 hover:bg-slate-800"
+                        }>
+                            Budgets
+                        </NavLink>
                     </li>
                 </ul>
             </nav>
