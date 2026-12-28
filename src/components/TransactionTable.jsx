@@ -9,7 +9,7 @@ function TransactionTable({transactions, onDelete, onEdit}){
     if(transactions.length === 0){
         return(
             <div>
-                <h3>Transaction History</h3>
+                <h3 className="text-base font-semibold my-4">Transaction History</h3>
                 <p>No Transactions Yet</p>
             </div>
         );
@@ -52,6 +52,7 @@ function TransactionTable({transactions, onDelete, onEdit}){
                     <thead className="bg-gray-50 text-gray-500">
                     <tr>
                         <th className="px-4 py-3 font-medium">Type</th>
+                        <th className="px-4 py-3 font-medium">Category</th>
                         <th className="px-4 py-3 font-medium">Amount</th>
                         <th className="px-4 py-3 font-medium">Description</th>
                         <th className="px-4 py-3 font-medium">Action</th>
@@ -60,7 +61,7 @@ function TransactionTable({transactions, onDelete, onEdit}){
                     <tbody> 
                         {filteredTransactions.length === 0 ? ( //Condition ? ValueifTrue : ValueifFalse
                             <tr>
-                                <td className="px-4 py-3" colSpan={4}>
+                                <td className="px-4 py-3" colSpan={5}>
                                     No matching transactions found
                                 </td>
                             </tr>        
@@ -78,6 +79,9 @@ function TransactionTable({transactions, onDelete, onEdit}){
                                             }>
                                                 {transaction.type}
                                             </span>
+                                        </td>
+                                        <td className="px-4 py-3">
+                                            {transaction.category || "Other"}
                                         </td>
                                         <td className={
                                             transaction.type === "income"

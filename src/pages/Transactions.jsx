@@ -7,6 +7,7 @@ function Transactions({ transactions, setTransactions}){
     const [type, setType] = useState("expense");
     const [description, setDescription] = useState("");
     const [editingId, setEditingId] = useState(null); //null -> Add a new transaction
+    const [category, setCategory] = useState("Other");
     
     function resetValues(){
         setAmount("");
@@ -14,6 +15,7 @@ function Transactions({ transactions, setTransactions}){
         setType("expense");
         setTransactions([]);
         setEditingId(null);
+        setCategory("Other");
     }
 
     function addTransaction(){
@@ -26,13 +28,17 @@ function Transactions({ transactions, setTransactions}){
         setTransactions(prev =>
             prev.map(t=>
             t.id === editingId
-                ? {...t, description, type, amount: value}
+                ? {...t, description, type, category, amount: value}
                 : t
             )
         );
         } else {
         const newTransaction = {
-            id: crypto.randomUUID(), description, type, amount:value
+            id: crypto.randomUUID(), 
+            description, 
+            type, 
+            amount:value,
+            category
         };
         setTransactions(prev => [...prev, newTransaction]);
         }
@@ -54,6 +60,7 @@ function Transactions({ transactions, setTransactions}){
         setDescription(transaction.description);
         setAmount(transaction.amount);
         setType(transaction.type);
+        setCategory(transaction.category || "Other");
     }
 
     function cancelEdit(){
@@ -61,6 +68,7 @@ function Transactions({ transactions, setTransactions}){
         setAmount("");
         setDescription("");
         setType("expense");
+        setCategory("Other");
     }
 
 
@@ -73,7 +81,10 @@ function Transactions({ transactions, setTransactions}){
                 <h3 className="text-lg font-semibold mb-4">
                 {editingId !== null ? "Edit Transaction" : "Add Transaction"}
                 </h3>
-
+                
+                <h4 className="text-base font-semibold mb-2 mt-3">
+                    Type
+                </h4>
                 <select 
                 className="border border-gray-300 rounded-lg p-3 w-full"
                 value={type} 
@@ -81,6 +92,23 @@ function Transactions({ transactions, setTransactions}){
                 >
                 <option value="expense">Expenses</option>
                 <option value="income">Income</option>
+                </select>
+
+                <h4 className="text-base font-semibold mb-2 mt-3">
+                    Category
+                </h4>
+                <select 
+                    className="border border-gray-300 rounded-lg p-3 w-full"
+                    value={category}
+                    onChange={e => setCategory(e.target.value)}
+                >
+                    <option value="Food">Food</option>
+                    <option value="Transport">Transport</option>
+                    <option value="Shopping">Shopping</option>
+                    <option value="Bills">Bills</option>
+                    <option value="Entertainment">Entertainment</option>
+                    <option value="Salary">Salary</option>
+                    <option value="Other">Other</option>
                 </select>
                 
                 <h4 className="text-base font-semibold mb-2">
