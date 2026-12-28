@@ -5,13 +5,16 @@ import { useState } from 'react';
 import { Routes, Route } from "react-router";
 import Dashboard from './pages/Dashboard';
 import Transactions from './pages/Transactions';
+import Budgets from './pages/Budgets';
+
 
 function App() {
   const username = "USER";
   
   //State Variables
   const [transactions, setTransactions] = useState([]); //array
-  
+  const [budget, setBudget] = useState(1500);
+
   //Calculated values
   const income = transactions.filter(t=> t.type === "income").reduce((sum, t)=> sum + t.amount, 0)
   const expense = transactions.filter(t=> t.type === "expense").reduce((sum,t)=> sum+t.amount, 0)
@@ -46,7 +49,16 @@ function App() {
                 />
               }
             />
-            <Route path="/budgets" element={<h1>Budgets Page</h1>}/>
+            <Route 
+              path="/budgets" 
+              element={
+                <Budgets
+                  budget={budget}
+                  setBudget={setBudget}
+                  expense={expense}
+                />    
+              }
+            />
           </Routes>
         </main>
       </div>
