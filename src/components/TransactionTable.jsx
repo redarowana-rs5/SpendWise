@@ -26,7 +26,9 @@ function TransactionTable({transactions, onDelete, onEdit}){
 
     return(
         <div>
-            <h3>Transaction History</h3>
+            <h3 className="text-base font-semibold my-4">
+                Transaction History
+            </h3>
             <input 
                 type = "text"
                 placeholder = "Search Transactions"

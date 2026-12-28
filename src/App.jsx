@@ -75,47 +75,92 @@ function App() {
   }
 
   return (
-    <div>
-      <Navbar/>
+    <div className="flex min-h-screen bg-gray-100"> 
       <Sidebar/>
-      <h1>SpendWise</h1>
-      <p>Welcome, {username}!</p>
-      <p>Manage your expenses in one place.</p>
-      <p>Remaining balance: ${income - expense}</p> 
 
-      <SummaryCard title = "Total Income" amount = {income} description="This month's earnings"/>
-      <SummaryCard title = "Total Expenses" amount = {expense} description="This month's spending"/>
-      <SummaryCard title = "Remaining Balance" amount = {income - expense} description="Available to spend"/>
-      <br/>
+      <div className="flex-1 min-w-0">
+        <Navbar/>
 
-      <h3>
-        {editingId !== null ? "Edit Transaction" : "Add Transaction"}
-      </h3>
+        <main className="p-6">
+          <h1 className="text-2xl font-bold">
+            Dashboard
+          </h1>
+          <p className="text-gray-500 mb-6">
+            Welcome, {username}!
+          </p>
 
-      <select value={type} onChange={(e) => setType(e.target.value)}>
-        <option value="expense">Expenses</option>
-        <option value="income">Income</option>
-      </select><br/>
-      
-      <h4>Amount (S$)</h4>
-      <input type="number" placeholder="Enter Amount" value={amount} onChange={(e) => setAmount(e.target.value)}/>{/*retrieve the current input value*/}<br/>
-      
-      <h4>Description</h4>
-      <input type="text" placeholder="e.g. Lunch at NTU" value={description} onChange={(e) => setDescription(e.target.value)}/><br/><br/>
-      <button onClick={addTransaction}>
-        {editingId !== null ? "Save Changes" : "Add Transaction"}
-      </button>
-      {editingId !== null && (
-        <button onClick={cancelEdit}>Cancel</button>
-      )}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <SummaryCard title = "Total Income" amount = {income} description="This month's earnings"/>
+            <SummaryCard title = "Total Expenses" amount = {expense} description="This month's spending"/>
+            <SummaryCard title = "Remaining Balance" amount = {income - expense} description="Available to spend"/>
+          </div>
 
-      <TransactionTable 
-        transactions={transactions}
-        onDelete={deleteTransaction}
-        onEdit={editTransaction}
-      />
+          <div className="bg-white rounded-xl p-6 mt-6 shadow-sm">
+            <h3 className="text-lg font-semibold mb-4">
+              {editingId !== null ? "Edit Transaction" : "Add Transaction"}
+            </h3>
 
-      <button onClick={resetValues}>Reset</button>
+            <select 
+              className="border border-gray-300 rounded-lg p-3 w-full"
+              value={type} 
+              onChange={(e) => setType(e.target.value)}
+            >
+              <option value="expense">Expenses</option>
+              <option value="income">Income</option>
+            </select>
+            
+            <h4 className="text-base font-semibold mb-2">
+              Amount (S$)
+            </h4>
+
+            <input /*retrieve the current input value*/
+              className="border border-gray-300 rounded-lg p-3 w-full"
+              type="number" 
+              placeholder="Enter Amount" 
+              value={amount} 
+              onChange={(e) => setAmount(e.target.value)}
+            />
+            
+            <h4 className="text-base font-semibold mb-2">
+              Description
+            </h4>
+
+            <input 
+              className="border border-gray-300 rounded-lg p-3 w-full"
+              type="text" 
+              placeholder="e.g. Lunch at NTU" 
+              value={description} 
+              onChange={(e) => setDescription(e.target.value)}
+            />
+          
+            <button 
+              className="bg-emerald-600 text-white px-4 py-2 mt-2 rounded-lg hover:bg-emerald-700"
+              onClick={addTransaction}
+            >
+              {editingId !== null ? "Save Changes" : "Add Transaction"}
+            </button>
+          
+            {editingId !== null && (
+              <button onClick={cancelEdit}>Cancel</button>
+            )}
+          </div>
+          
+          <div className="bg-white rounded-xl p-6 mt-6 shadow-sm">
+            <TransactionTable 
+              transactions={transactions}
+              onDelete={deleteTransaction}
+              onEdit={editTransaction}
+            />
+
+            <button 
+              className="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg"
+              onClick={resetValues}
+            >
+              Reset
+            </button>
+          </div>         
+        </main>
+      </div>
 
 
     </div>
