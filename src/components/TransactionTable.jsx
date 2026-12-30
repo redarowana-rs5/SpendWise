@@ -47,10 +47,11 @@ function TransactionTable({transactions, onDelete, onEdit}){
                     <option value="expense">Expenses</option>
                 </select>
             </div>
-            <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left">
+            <div className="overflow-x-auto"> 
+                <table className="w-full text-sm text-left whitespace-nowrap">
                     <thead className="bg-gray-50 text-gray-500">
                     <tr>
+                        <th className="px-4 py-3 font-medium">Date</th>
                         <th className="px-4 py-3 font-medium">Type</th>
                         <th className="px-4 py-3 font-medium">Category</th>
                         <th className="px-4 py-3 font-medium">Amount</th>
@@ -58,6 +59,7 @@ function TransactionTable({transactions, onDelete, onEdit}){
                         <th className="px-4 py-3 font-medium">Action</th>
                     </tr>
                     </thead>
+
                     <tbody> 
                         {filteredTransactions.length === 0 ? ( //Condition ? ValueifTrue : ValueifFalse
                             <tr>
@@ -95,7 +97,7 @@ function TransactionTable({transactions, onDelete, onEdit}){
                                             {transaction.type === "income" ? "+ " : "- "}
                                             ${transaction.amount.toFixed(2)}
                                         </td>
-                                        <td className="px-4 py-3">
+                                        <td className="px-4 py-3 max-w-48 truncate" title={transaction.description}>
                                             {transaction.description}
                                         </td>
                                         <td className="px-4 py-3">

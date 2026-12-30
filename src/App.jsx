@@ -14,11 +14,46 @@ function SpendWise({ session }) {
   const username = session.user.email?.split("@")[0] || "User";
   
   //State Variables
-  const [transactions, setTransactions] = useState([]); //array
+  const [transactions, setTransactions] = useState([]); 
+  const [loadingTransactions, setLoadingTransactions] = useState(true);
+  const [transactionError, setTransactionError] = useState("");
   const [budget, setBudget] = useState(1500);
   const [selectedMonth, setSelectedMonth] = useState(
     () => getToday().slice(0,7)
   );
+  useEffect(() => {
+    let ignore = false;
+
+    async function fetchTransactions(){
+      try{
+        const {data, error} = await supabase
+          .from("transactions")
+          .select("*") //receive all columns
+          .eq("user_id", session.user.id) //filter transactions belonging to that user.id
+          .order("date", {ascending: false}) //Newest first
+          .order("created_at", {ascending: true});
+
+        if (error) throw error;
+
+        if(!ignore){
+          setTransactions(data);
+        }
+      } catch (error) {
+        if (!ignore) {
+          setTransactionError(error.message);
+        }
+      } finally {
+        if (!ignore){
+          setLoadingTransactions(false);
+        }
+      }
+    }
+
+    fetchTransactions();
+
+    return () => {ignore = true;};
+  }, [session.user.id]); 
+
   const monthlyTransactions = transactions.filter(
     t => t.date?.startsWith(selectedMonth)
   );
@@ -31,6 +66,32 @@ function SpendWise({ session }) {
   const expense = monthlyTransactions
     .filter(t=> t.type === "expense")
     .reduce((sum,t)=> sum+t.amount, 0);
+
+  if(loadingTransactions){
+    return (
+      <div className='flex min-h-screen items-center justify-center'>
+        <p className='text-gray-500'>
+          Loading transactions...
+        </p>
+      </div>
+    )
+  }
+
+  if(transactionError){
+    return(
+      <div className='flex min-h-screen flex-col items-center justify-center'>
+        <p className='text-red-500'>
+          {transactionError}
+        </p>
+        <button 
+          onClick={() => window.location.reload()}
+          className='mt-4 bg-emerald-600 text-white px-4 py-2 rounded-lg'
+        >
+          Retry
+        </button>
+      </div>
+    )
+  }
 
   return (
     <div className="flex min-h-screen bg-gray-100"> 

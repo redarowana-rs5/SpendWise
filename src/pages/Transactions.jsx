@@ -9,7 +9,7 @@ function Transactions({ transactions, setTransactions}){
     const [type, setType] = useState("expense");
     const [description, setDescription] = useState("");
     const [editingId, setEditingId] = useState(null); //null -> Add a new transaction
-    const [category, setCategory] = useState("Other");
+    const [category, setCategory] = useState("Food");
     const [date, setDate] = useState(getToday);
     const [saving, setSaving] = useState(false);
 
@@ -17,7 +17,6 @@ function Transactions({ transactions, setTransactions}){
         setAmount("");
         setDescription("");
         setType("expense");
-        setTransactions([]);
         setEditingId(null);
         setCategory("Other");
         setDate(getToday());
@@ -31,13 +30,37 @@ function Transactions({ transactions, setTransactions}){
         if (!date){ return;}
 
         if(editingId !== null){
-            setTransactions(prev =>
-                prev.map(t=>
-                t.id === editingId
-                    ? {...t, description, type, category, amount: value, date}
-                    : t
-                )
-            );
+            setSaving(true);
+
+            try{
+                const{data, error} = await supabase
+                    .from("transactions")
+                    .update({ //update these column in database
+                        description:description.trim(),
+                        type,
+                        category,
+                        amount:value,
+                        date
+                    })
+                    .eq("id", editingId) //updates this id
+                    .select() //retrieve updated from supabase
+                    .single()
+                
+                if (error) throw error;
+
+                //update react state
+                setTransactions(prev => 
+                    prev.map(t =>
+                        t.id === editingId ? data : t
+                    )
+                );
+            } catch (error) {
+                alert(error.message);
+                return;   
+            } finally {
+                setSaving(false);
+            }
+            
         } else {
             setSaving(true);
 
@@ -56,7 +79,7 @@ function Transactions({ transactions, setTransactions}){
                 
                 if (error) throw error;
 
-                setTransactions(prev => [...prev, data]); //update react with the data
+                setTransactions(prev => [data, ...prev]); //update react with the data (add one entry)
             } catch (error) {
                 alert(error.message);
                 return;
@@ -70,10 +93,34 @@ function Transactions({ transactions, setTransactions}){
         setDescription(""); //clear input box
     }
 
-    function deleteTransaction(id){
-        setTransactions(prev => prev.filter(transaction => transaction.id !== id));
-        if(editingId === id){ 
-        cancelEdit();
+    async function deleteTransaction(id){
+        if (saving) return;
+
+        const confirmed = window.confirm(
+            "Are you sure you want to delete this transaction?"
+        );
+
+        if(!confirmed) return;
+
+        try{
+            const {error} = await supabase
+                .from("transactions")
+                .delete()
+                .eq("id", id)
+                .select("id")
+                .single();
+
+            if (error) throw error;
+
+            setTransactions(prev => //Remove deleted transaction from react state
+                prev.filter(transaction => transaction.id !== id)
+            );
+
+            if(editingId === id){
+                cancelEdit();
+            }
+        } catch (error){
+            alert(error.message);
         }
     }
 
@@ -166,24 +213,41 @@ function Transactions({ transactions, setTransactions}){
                     onChange={e => setDate(e.target.value)}
                     className="border border-gray-300 rounded-lg p-3 w-full"
                 />
-            
-                <button 
-                    className="bg-emerald-600 text-white px-4 py-2 
-                        mt-2 rounded-lg hover:bg-emerald-700"
-                    onClick={addTransaction}
-                    disabled={saving}
-                >
-                    {saving
-                        ? "Saving..."
-                        : editingId !== null
-                        ? "Save Changes"
-                        : "Add Transaction"
-                    }
-                </button>
-            
-                {editingId !== null && (
-                <button onClick={cancelEdit}>Cancel</button>
-                )}
+                <div className="flex flex-row items-center gap-3 mt-4">
+                    <button 
+                        className="bg-emerald-600 text-white px-4 py-2 
+                            mr-2 rounded-lg hover:bg-emerald-700"
+                        onClick={addTransaction}
+                        disabled={saving}
+                    >
+                        {saving
+                            ? "Saving..."
+                            : editingId !== null
+                            ? "Save Changes"
+                            : "Add Transaction"
+                        }
+                    </button>
+                
+                    {editingId !== null && (
+                        <button 
+                            className="bg-gray-200 px-4 py-2 rounded-lg hover:bg-gray-300"
+                            onClick={cancelEdit}
+                        >
+                            Cancel
+                        </button>
+                    )}
+                    
+                    <button
+                        type="button"
+                        className="ml-auto bg-slate-600 text-white px-4 py-2 rounded-lg
+                                hover:bg-slate-700 cursor-pointer "
+                        onClick={resetValues}
+                    >
+                        Reset
+                    </button>
+                </div>
+
+                
             </div>
             
             <div className="bg-white rounded-xl p-6 mt-6 shadow-sm">
@@ -193,12 +257,7 @@ function Transactions({ transactions, setTransactions}){
                     onEdit={editTransaction}
                 />
 
-                <button 
-                    className="bg-gray-200 text-gray-700 px-4 py-2 mt-2 rounded-lg"
-                    onClick={resetValues}
-                >
-                    Reset   
-                </button>
+                
             </div>         
         </div>
     )
