@@ -1,16 +1,17 @@
 import './App.css'
 import Navbar from "./components/Navbar";
 import Sidebar from "./components/Sidebar";
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Routes, Route } from "react-router";
 import Dashboard from './pages/Dashboard';
 import Transactions from './pages/Transactions';
 import Budgets from './pages/Budgets';
 import { getToday } from './utils/date';
+import Auth from './pages/Auth';
+import { supabase } from './lib/supabase';
 
-
-function App() {
-  const username = "USER";
+function SpendWise({ session }) {
+  const username = session.user.email?.split("@")[0] || "User";
   
   //State Variables
   const [transactions, setTransactions] = useState([]); //array
@@ -30,8 +31,6 @@ function App() {
   const expense = monthlyTransactions
     .filter(t=> t.type === "expense")
     .reduce((sum,t)=> sum+t.amount, 0);
-  
-  
 
   return (
     <div className="flex min-h-screen bg-gray-100"> 
@@ -92,6 +91,34 @@ function App() {
       </div>
     </div>
   );
+}
+
+function App(){
+  const [session, setSession] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange( //listens for authentication event from supabase
+      (_event, session) => {
+        setSession(session);
+        setLoading(false);
+      }
+    );
+
+    return () => {
+      data.subscription.unsubscribe();
+    };
+  },[]);
+
+  if (loading) {
+    return <p>Loading ...</p>;
+  }
+
+  if (!session) {
+    return <Auth />;
+  }
+
+  return <SpendWise key={session.user.id} session={session}/>;
 }
 
 export default App;

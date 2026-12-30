@@ -16,7 +16,7 @@ function Auth(){
 
         try {
             if(isRegistering){
-                const {data, error} = await supabase.auth.signup({
+                const {data, error} = await supabase.auth.signUp({
                     email,
                     password
                 });
@@ -60,7 +60,7 @@ function Auth(){
                         required
                     />
                     <input
-                        type="passsword"
+                        type="password"
                         placeholder="Password"
                         value={password}
                         onChange={e => setPassword(e.target.value)}
@@ -73,13 +73,15 @@ function Auth(){
                         disabled={loading} 
                         className="bg-emerald-600 text-white rounded-lg p-3 w-full hover:bg-emerald-700 disabled:opacity-50"
                     >
-                        {loading 
-                            ? "Please wait ..." 
-                            : isRegistering 
-                                ? "Register" 
-                                : "Sign In"}
+                        {loading ? "Please wait ..." : isRegistering ? "Register" : "Sign In"}
                     </button>
                 </form>
+
+                {message && (
+                    <p className="text-center text-sm mt-4 text-gray-700">
+                        {message}
+                    </p>
+                )}
 
                 <button 
                     className="text-emerald-600 mt-4 w-full"
