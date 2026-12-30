@@ -1,6 +1,7 @@
 import { useState } from "react";
 import TransactionTable from "../components/TransactionTable";
 import { getToday } from "../utils/date";
+import { supabase } from "../lib/supabase";
 
 function Transactions({ transactions, setTransactions}){
         
@@ -10,6 +11,7 @@ function Transactions({ transactions, setTransactions}){
     const [editingId, setEditingId] = useState(null); //null -> Add a new transaction
     const [category, setCategory] = useState("Other");
     const [date, setDate] = useState(getToday);
+    const [saving, setSaving] = useState(false);
 
     function resetValues(){
         setAmount("");
@@ -21,7 +23,7 @@ function Transactions({ transactions, setTransactions}){
         setDate(getToday());
     }
 
-    function addTransaction(){
+    async function addTransaction(){
         const value = Number(amount); //Number because type conversion
 
         if (!Number.isFinite(value) || value <= 0) { return;}
@@ -29,23 +31,38 @@ function Transactions({ transactions, setTransactions}){
         if (!date){ return;}
 
         if(editingId !== null){
-        setTransactions(prev =>
-            prev.map(t=>
-            t.id === editingId
-                ? {...t, description, type, category, amount: value, date}
-                : t
-            )
-        );
+            setTransactions(prev =>
+                prev.map(t=>
+                t.id === editingId
+                    ? {...t, description, type, category, amount: value, date}
+                    : t
+                )
+            );
         } else {
-        const newTransaction = {
-            id: crypto.randomUUID(), 
-            description, 
-            type, 
-            amount:value,
-            category,
-            date
-        };
-        setTransactions(prev => [...prev, newTransaction]);
+            setSaving(true);
+
+            try{
+                const {data, error} = await supabase
+                    .from("transactions") //table
+                    .insert({
+                        description:description.trim(),
+                        type,
+                        amount: value,
+                        category,
+                        date
+                    })
+                    .select() //requests the newly inserted record
+                    .single(); //return as single JS object
+                
+                if (error) throw error;
+
+                setTransactions(prev => [...prev, data]); //update react with the data
+            } catch (error) {
+                alert(error.message);
+                return;
+            } finally {
+                setSaving(false);
+            }
         }
 
         setEditingId(null);
@@ -151,10 +168,17 @@ function Transactions({ transactions, setTransactions}){
                 />
             
                 <button 
-                className="bg-emerald-600 text-white px-4 py-2 mt-2 rounded-lg hover:bg-emerald-700"
-                onClick={addTransaction}
+                    className="bg-emerald-600 text-white px-4 py-2 
+                        mt-2 rounded-lg hover:bg-emerald-700"
+                    onClick={addTransaction}
+                    disabled={saving}
                 >
-                {editingId !== null ? "Save Changes" : "Add Transaction"}
+                    {saving
+                        ? "Saving..."
+                        : editingId !== null
+                        ? "Save Changes"
+                        : "Add Transaction"
+                    }
                 </button>
             
                 {editingId !== null && (
@@ -170,7 +194,7 @@ function Transactions({ transactions, setTransactions}){
                 />
 
                 <button 
-                    className="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg"
+                    className="bg-gray-200 text-gray-700 px-4 py-2 mt-2 rounded-lg"
                     onClick={resetValues}
                 >
                     Reset   

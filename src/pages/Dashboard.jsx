@@ -28,16 +28,17 @@ function Dashboard({ username, income, expense, transactions }) {
                     description="Available to spend"
                 />
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-1 gap-4">
                 <IncomeExpenseCharts
                     income={income}
                     expense={expense}
                 />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-1 gap-4">
                 <ExpensePieChart
                     transactions={transactions}
                 />
             </div>
-            
         </div>
     )
 }
