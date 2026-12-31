@@ -17,7 +17,6 @@ function SpendWise({ session }) {
   const [transactions, setTransactions] = useState([]); 
   const [loadingTransactions, setLoadingTransactions] = useState(true);
   const [transactionError, setTransactionError] = useState("");
-  const [budget, setBudget] = useState(1500);
   const [selectedMonth, setSelectedMonth] = useState(
     () => getToday().slice(0,7)
   );
@@ -141,8 +140,9 @@ function SpendWise({ session }) {
               path="/budgets" 
               element={
                 <Budgets
-                  budget={budget}
-                  setBudget={setBudget}
+                  key = {selectedMonth}
+                  selectedMonth={selectedMonth}
+                  userId={session.user.id}
                   expense={expense}
                 />    
               }
